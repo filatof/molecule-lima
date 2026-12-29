@@ -57,11 +57,15 @@ pip install -e .[dev]
 ### Initialize a New Scenario
 ```bash
 molecule init scenario <scenario-name>
+rm molecule/<scenario-name>/create.yml molecule/<scenario-name>/destroy.yml
 ```
+
+`molecule init` generates stub `create.yml` and `destroy.yml`. They override the playbooks
+shipped with the driver, so remove them, otherwise no VM is created.
 
 ### Basic Configuration
 
-Create or update `molecule/default/molecule.yml`:
+Create or update `molecule/<scenario-name>/molecule.yml`:
 ```yaml
 driver:
   name: molecule-lima
