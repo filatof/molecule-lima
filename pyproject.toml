@@ -80,6 +80,9 @@ package-dir = {"" = "src"}
 where = ["src"]
 include = ["molecule_lima*"]
 
+[tool.setuptools.package-data]
+molecule_lima = ["playbooks/*.yml"]
+
 [tool.black]
 line-length = 100
 target-version = ['py39', 'py310', 'py311', 'py312']
