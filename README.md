@@ -149,6 +149,21 @@ platforms:
 
 Version 0.0.3 and older always used `lima: shared`. Add it explicitly if you rely on it.
 
+### Mounts
+
+The home directory is not mounted, so tested roles cannot read your SSH keys and tokens.
+Only `/tmp/lima` is shared (writable). Add other directories with `mounts`:
+```yaml
+platforms:
+  - name: instance
+    image: "<image-url>"
+    mounts:
+      - location: "/Users/username/project"
+        writable: false
+```
+
+Version 0.0.3 and older mounted the whole home directory read-only.
+
 ### Instance Ownership
 
 The driver marks its instances with `MOLECULE_DRIVER=molecule-lima` in the Lima config.

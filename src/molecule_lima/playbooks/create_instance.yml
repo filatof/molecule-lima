@@ -46,8 +46,6 @@
       networks: {{ instance.lima_networks | default([]) | to_json }}
       
       mounts:
-        - location: "~"
-          writable: false
         - location: "/tmp/lima"
           writable: true
       {% if instance.mounts is defined %}
