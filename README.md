@@ -125,6 +125,29 @@ molecule test
 | `python_interpreter` | Python path | `/usr/bin/python3` | No |
 | `provision_script` | Provisioning bash script | - | No |
 | `mounts` | Additional mount points | - | No |
+| `lima_networks` | Extra Lima networks, see [Networking](#networking) | `[]` | No |
+
+### Networking
+
+By default an instance only has Lima's user-mode network. It has internet access, and Ansible
+connects through a port forwarded to localhost. No extra software or root access is needed,
+but instances cannot reach each other.
+
+If a scenario needs VM-to-VM traffic, add a network. `lima_networks` is passed to Lima
+as is (Molecule reserves the `networks` key for Docker and Podman):
+```yaml
+platforms:
+  - name: node1
+    image: "<image-url>"
+    lima_networks:
+      - lima: user-v2
+```
+
+- `lima: user-v2` - instances reach each other as `lima-<name>.internal`, no root needed
+- `vzNAT: true` - gives the instance an IP reachable from the host (macOS, `vm_type: vz`)
+- `lima: shared` - needs `socket_vmnet` and the sudoers file from `limactl sudoers`
+
+Version 0.0.3 and older always used `lima: shared`. Add it explicitly if you rely on it.
 
 ### Instance Ownership
 

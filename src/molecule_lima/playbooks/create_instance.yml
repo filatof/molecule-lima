@@ -43,8 +43,7 @@
       env:
         MOLECULE_DRIVER: molecule-lima
       
-      networks:
-        - lima: shared
+      networks: {{ instance.lima_networks | default([]) | to_json }}
       
       mounts:
         - location: "~"
