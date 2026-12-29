@@ -80,9 +80,7 @@
               ln -s /usr/bin/python3 /usr/bin/python
             fi
             
-            {% if instance.provision_script is defined %}
-            {{ instance.provision_script }}
-            {% endif %}
+            {{ instance.provision_script | default('') | indent(6) }}
     mode: '0644'
 
 - name: Get instance status
