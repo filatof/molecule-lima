@@ -4,19 +4,34 @@
   gather_facts: false
 
   tasks:
-    - name: Check if instances exist
-      ansible.builtin.shell: |
-        limactl list 2>/dev/null | grep -q "^{{ item.name }}" && echo "exists" || echo "not_found"
-      register: instance_checks
-      loop: "{{ molecule_yml.platforms }}"
+    - name: List Lima instances
+      ansible.builtin.command: limactl list --format json
+      register: lima_list
       changed_when: false
-      failed_when: false
+
+    - name: Find instances created by this driver
+      ansible.builtin.set_fact:
+        lima_existing: "{{ lima_all | map(attribute='name') | list }}"
+        lima_owned: "{{ lima_all | selectattr('config.env', 'defined')
+          | selectattr('config.env.MOLECULE_DRIVER', 'defined')
+          | selectattr('config.env.MOLECULE_DRIVER', 'equalto', 'molecule-lima')
+          | map(attribute='name') | list }}"
+      vars:
+        lima_all: "{{ lima_list.stdout_lines | select | map('from_json') | list }}"
+
+    - name: Report instances that are not ours
+      ansible.builtin.debug:
+        msg: "Lima instance '{{ item.name }}' was not created by this driver, leaving it alone"
+      loop: "{{ molecule_yml.platforms }}"
+      when:
+        - item.name in lima_existing
+        - item.name not in lima_owned
 
     - name: Stop and delete Lima instances
       ansible.builtin.command: |
-        limactl delete --force "{{ item.item.name }}"
-      loop: "{{ instance_checks.results }}"
-      when: item.stdout == "exists"
+        limactl delete --force "{{ item.name }}"
+      loop: "{{ molecule_yml.platforms }}"
+      when: item.name in lima_owned
       changed_when: true
       failed_when: false
 

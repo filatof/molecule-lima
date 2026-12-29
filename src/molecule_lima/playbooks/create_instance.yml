@@ -4,6 +4,26 @@
     instance_name: "{{ instance.name }}"
     lima_config_file: "{{ molecule_ephemeral_directory }}/{{ instance.name }}-config.yaml"
 
+- name: List Lima instances
+  ansible.builtin.command: limactl list --format json
+  register: lima_list
+  changed_when: false
+
+- name: Refuse to use an instance not created by this driver
+  ansible.builtin.fail:
+    msg: >-
+      Lima instance '{{ instance_name }}' already exists and was not created by
+      this version of molecule-lima. Rename the platform, or remove the instance with
+      "limactl delete {{ instance_name }}" if you do not need it.
+  when:
+    - instance_name in (lima_all | map(attribute='name') | list)
+    - instance_name not in (lima_all | selectattr('config.env', 'defined')
+      | selectattr('config.env.MOLECULE_DRIVER', 'defined')
+      | selectattr('config.env.MOLECULE_DRIVER', 'equalto', 'molecule-lima')
+      | map(attribute='name') | list)
+  vars:
+    lima_all: "{{ lima_list.stdout_lines | select | map('from_json') | list }}"
+
 - name: Create Lima configuration file
   ansible.builtin.copy:
     dest: "{{ lima_config_file }}"
@@ -18,6 +38,10 @@
       cpus: {{ instance.cpus | default(2) }}
       memory: "{{ instance.memory | default('2GiB') }}"
       disk: "{{ instance.disk | default('20GiB') }}"
+      
+      # Marks the instance as owned by the driver, destroy.yml relies on it
+      env:
+        MOLECULE_DRIVER: molecule-lima
       
       networks:
         - lima: shared

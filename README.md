@@ -122,6 +122,15 @@ molecule test
 | `provision_script` | Provisioning bash script | - | No |
 | `mounts` | Additional mount points | - | No |
 
+### Instance Ownership
+
+The driver marks its instances with `MOLECULE_DRIVER=molecule-lima` in the Lima config.
+`molecule destroy` only deletes marked instances, and `molecule create` stops with an error
+if an unmarked instance has the same name as a platform.
+
+Instances created by version 0.0.3 or older have no mark. Remove them once by hand:
+`limactl delete --force <instance-name>`.
+
 ### VM Type Selection
 
 - **`vz`** (Virtualization.framework) - Recommended for Apple Silicon Macs (faster, native)
